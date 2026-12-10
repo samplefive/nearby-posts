@@ -1,4 +1,5 @@
 === Nearby Posts ===
+Contributors: samplefive
 Tags: map, geolocation, location, nearby, store locator
 Requires at least: 6.4
 Tested up to: 7.2
