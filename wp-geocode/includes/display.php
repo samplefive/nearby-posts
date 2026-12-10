@@ -25,7 +25,7 @@ add_action(
 		wp_register_script( 'wpgc-block', $url . 'block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n' ), WPGC_VERSION, true );
 
 		add_shortcode( 'wpgc_search', 'wpgc_render_search' );
-		add_shortcode( 'wpgc_map', 'wpgc_render_post_location' );
+		add_shortcode( 'wpgc_map', 'wpgc_map_shortcode' );
 
 		register_block_type(
 			'wp-geocode/search',
@@ -293,12 +293,26 @@ function wpgc_map_data( $pins, $centre, $settings ) {
 }
 
 /**
- * The current post's map, address, coordinates and directions link. Used by the
- * [wpgc_map] shortcode and added under posts automatically.
+ * [wpgc_map]: placed by the author, so no heading is added. details="no" leaves
+ * out the address and coordinates, for posts that already list them.
  *
+ * @param array|string $atts Shortcode attributes.
+ * @return string
+ */
+function wpgc_map_shortcode( $atts ) {
+	$atts = shortcode_atts( array( 'details' => 'yes' ), $atts, 'wpgc_map' );
+
+	return wpgc_render_post_location( false, 'no' !== $atts['details'] );
+}
+
+/**
+ * The current post's map and directions link.
+ *
+ * @param bool $heading Whether to add a "Location" heading.
+ * @param bool $details Whether to show the address and coordinates.
  * @return string Empty when the post has no location.
  */
-function wpgc_render_post_location() {
+function wpgc_render_post_location( $heading = true, $details = true ) {
 	$post_id  = get_the_ID();
 	$location = $post_id && ! post_password_required( $post_id ) ? wpgc_get_location( $post_id ) : null;
 
@@ -320,13 +334,19 @@ function wpgc_render_post_location() {
 	ob_start();
 	?>
 	<div class="wpgc-results wpgc-post-location">
-		<h2><?php esc_html_e( 'Location', 'wp-geocode' ); ?></h2>
+		<?php if ( $heading ) : ?>
+			<h2><?php esc_html_e( 'Location', 'wp-geocode' ); ?></h2>
+		<?php endif; ?>
+		<?php if ( $details ) : ?>
+			<div class="wpgc-details">
+				<?php if ( '' !== $location['address'] ) : ?>
+					<span class="wpgc-address"><?php echo esc_html( $location['address'] ); ?></span>
+				<?php endif; ?>
+				<span class="wpgc-coords"><?php echo esc_html( $point ); ?></span>
+			</div>
+		<?php endif; ?>
 		<div class="wpgc-map"></div>
 		<script type="application/json" class="wpgc-map-data"><?php echo wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
-		<?php if ( '' !== $location['address'] ) : ?>
-			<p class="wpgc-address"><?php echo esc_html( $location['address'] ); ?></p>
-		<?php endif; ?>
-		<p class="wpgc-coords"><?php echo esc_html( $point ); ?></p>
 		<p><a class="wpgc-directions" href="<?php echo esc_url( wpgc_directions_url( $location['lat'], $location['lng'] ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'wp-geocode' ); ?></a></p>
 	</div>
 	<?php
@@ -350,6 +370,11 @@ add_filter(
 			|| doing_filter( 'get_the_excerpt' )
 			// The author placed it by hand.
 			|| has_shortcode( (string) get_post_field( 'post_content', get_the_ID() ), 'wpgc_map' )
+			/**
+			 * Return false to leave the location off a post, for example when
+			 * something else already shows it there.
+			 */
+			|| ! apply_filters( 'wpgc_add_location_to_post', true, get_the_ID() )
 		) {
 			return $content;
 		}

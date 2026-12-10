@@ -38,6 +38,18 @@
 	margin: 0 0 8px;
 }
 
+/* A see-through grey border suits light and dark themes. */
+.wpgc-post-location .wpgc-details {
+	padding: 10px 14px;
+	border: 1px solid rgba(128, 128, 128, 0.5);
+	border-radius: 6px;
+	overflow-wrap: anywhere;
+}
+
+.wpgc-details span {
+	display: block;
+}
+
 .wpgc-list li {
 	margin-bottom: 12px;
 }
@@ -49,6 +61,14 @@
 
 .wpgc-popup > * {
 	display: block;
+}
+
+/* Long names wrap instead of widening the popup. */
+.wpgc-popup-title {
+	max-width: 180px;
+	margin-bottom: 6px;
+	font-weight: 700;
+	overflow-wrap: anywhere;
 }
 
 .wpgc-popup img {
@@ -87,8 +107,15 @@
 
 /* Google's popups are always white, even on dark themes. */
 .wpgc-map .gm-style-iw .wpgc-popup,
-.wpgc-map .gm-style-iw .wpgc-popup a {
+.wpgc-map .gm-style-iw .wpgc-popup a,
+.wpgc-map .gm-style-iw .wpgc-popup-title {
 	color: #1a1a1a;
+}
+
+/* In Google's header row, level with the close button. */
+.wpgc-map .gm-style-iw-ch .wpgc-popup-title {
+	display: block;
+	margin: 0;
 }
 
 /* Cards use see-through greys so they suit light and dark themes. */

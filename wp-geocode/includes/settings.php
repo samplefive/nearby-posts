@@ -163,7 +163,7 @@ function wpgc_render_settings_page() {
 					<th scope="row"><?php esc_html_e( 'Location on posts', 'wp-geocode' ); ?></th>
 					<td>
 						<label><input type="checkbox" name="wpgc_settings[show_on_posts]" value="1" <?php checked( $s['show_on_posts'] ); ?>> <?php esc_html_e( 'Show a map and directions link under each post that has a location', 'wp-geocode' ); ?></label>
-						<p class="description"><?php esc_html_e( 'To choose the spot yourself, put the [wpgc_map] shortcode in the post.', 'wp-geocode' ); ?></p>
+						<p class="description"><?php esc_html_e( 'To choose the spot yourself, put the [wpgc_map] shortcode in the post. It adds no heading.', 'wp-geocode' ); ?></p>
 					</td>
 				</tr>
 			</table>

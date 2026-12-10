@@ -46,14 +46,15 @@
 			return parent.appendChild( document.createElement( tag ) );
 		}
 
+		var title = add( 'a', box );
+		title.className = 'wpgc-popup-title';
+		title.href = pin.url;
+		title.textContent = pin.title;
 		if ( pin.thumb ) {
 			var image = add( 'img', box );
 			image.src = pin.thumb;
 			image.alt = '';
 		}
-		var title = add( 'a', box );
-		title.href = pin.url;
-		title.textContent = pin.title;
 		add( 'span', box ).textContent = pin.distance;
 		var link = add( 'a', box );
 		link.href = pin.directions;
@@ -89,7 +90,7 @@
 		}
 
 		var points = data.pins.map( function ( pin ) {
-			group.addLayer( L.marker( [ pin.lat, pin.lng ], { icon: icon, title: pin.title } ).bindPopup( popup( pin, data.directions ) ) );
+			group.addLayer( L.marker( [ pin.lat, pin.lng ], { icon: icon, title: pin.title } ).bindPopup( popup( pin, data.directions ), { autoPanPaddingTopLeft: [ 50, 10 ] } ) );
 			return [ pin.lat, pin.lng ];
 		} );
 
@@ -171,7 +172,8 @@
 
 			var centre = { lat: data.centre[ 0 ], lng: data.centre[ 1 ] };
 			var map = new libraries[ 0 ].Map( canvas, { center: centre, zoom: 12, maxZoom: maxZoom, mapId: data.mapId } );
-			var info = new libraries[ 0 ].InfoWindow();
+			// keepClear() does the panning, so Google's own is turned off.
+			var info = new libraries[ 0 ].InfoWindow( { disableAutoPan: true } );
 			var markers = [];
 
 			function addMarker( position, title, content, onClick ) {
@@ -189,8 +191,63 @@
 			}
 
 			function open( marker, content ) {
+				// Google keeps a header row for its close button. Putting a single
+				// place's name there avoids an empty band above it.
+				if ( info.setHeaderContent ) {
+					info.setHeaderContent( content.classList.contains( 'wpgc-popup' ) ? content.querySelector( '.wpgc-popup-title' ) : null );
+				}
 				info.setContent( content );
+				// The popup is still settling when it first appears, and grows again when
+				// its photo arrives, so check more than once.
+				google.maps.event.addListenerOnce( info, 'domready', function () {
+					setTimeout( keepClear, 50 );
+					setTimeout( keepClear, 450 );
+				} );
+				content.querySelectorAll( 'img' ).forEach( function ( image ) {
+					image.addEventListener( 'load', function () {
+						setTimeout( keepClear, 50 );
+					}, { once: true } );
+				} );
 				info.open( { map: map, anchor: marker } );
+			}
+
+			// Pan so the popup is clear of the buttons along the top of the map. On
+			// a narrow map, such as a phone's, centre it as well.
+			function keepClear() {
+				var bubble = canvas.querySelector( '.gm-style-iw-c' );
+				if ( ! bubble ) {
+					return;
+				}
+				var area = canvas.getBoundingClientRect();
+				var box = bubble.getBoundingClientRect();
+				var left = box.left - area.left;
+				var top = box.top - area.top;
+				var buttons = 60;
+				var pinHeight = 45;
+				var wantLeft, wantTop;
+
+				if ( area.width < 600 ) {
+					wantLeft = ( area.width - box.width ) / 2;
+					wantTop = Math.max( buttons, ( area.height - box.height - pinHeight ) / 2 );
+				} else {
+					wantLeft = Math.max( 10, Math.min( left, area.width - box.width - 10 ) );
+					wantTop = Math.max( buttons, Math.min( top, area.height - box.height - pinHeight ) );
+				}
+
+				var dx = Math.round( left - wantLeft );
+				var dy = Math.round( top - wantTop );
+				if ( Math.abs( dx ) < 2 && Math.abs( dy ) < 2 ) {
+					return;
+				}
+
+				// Move at once rather than with panBy's animation, so that a later
+				// check measures where the popup really is.
+				var projection = map.getProjection();
+				var centre = projection.fromLatLngToPoint( map.getCenter() );
+				var scale = Math.pow( 2, map.getZoom() );
+				map.moveCamera( {
+					center: projection.fromPointToLatLng( new google.maps.Point( centre.x + dx / scale, centre.y + dy / scale ) )
+				} );
 			}
 
 			function boundsOf( pins ) {
