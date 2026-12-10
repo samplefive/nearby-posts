@@ -7,7 +7,8 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const WPGC_PER_PAGE = 10;
+const WPGC_PER_PAGE       = 10;
+const WPGC_PER_PAGE_CARDS = 12; // Fills rows of two, three or four.
 
 add_action(
 	'init',
@@ -30,11 +31,22 @@ add_action(
 			array(
 				'api_version'     => 3,
 				'editor_script'   => 'wpgc-block',
-				'render_callback' => 'wpgc_render_search',
+				'render_callback' => 'wpgc_render_search_block',
+				'supports'        => array( 'align' => array( 'wide', 'full' ) ),
 			)
 		);
 	}
 );
+
+/**
+ * The block adds a wrapper so that wide and full alignment work, which gives
+ * the cards more room than a theme's text column.
+ *
+ * @return string
+ */
+function wpgc_render_search_block() {
+	return '<div ' . get_block_wrapper_attributes() . '>' . wpgc_render_search() . '</div>';
+}
 
 /**
  * Read the search from the address bar. Searching changes nothing, so there is
@@ -197,9 +209,11 @@ function wpgc_render_results( $request, $settings ) {
 		$data['group'] = __( '%s places. Click to zoom in.', 'wp-geocode' );
 	}
 
-	$pages = (int) ceil( $total / WPGC_PER_PAGE );
-	$page  = min( $request['page'], max( 1, $pages ) );
-	$start = ( $page - 1 ) * WPGC_PER_PAGE;
+	$grid     = 'grid' === $settings['layout'];
+	$per_page = $grid ? WPGC_PER_PAGE_CARDS : WPGC_PER_PAGE;
+	$pages    = (int) ceil( $total / $per_page );
+	$page     = min( $request['page'], max( 1, $pages ) );
+	$start    = ( $page - 1 ) * $per_page;
 
 	ob_start();
 	?>
@@ -221,15 +235,17 @@ function wpgc_render_results( $request, $settings ) {
 		<div class="wpgc-map"></div>
 		<script type="application/json" class="wpgc-map-data"><?php echo wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
 		<?php if ( $total ) : ?>
-			<ol class="wpgc-list" start="<?php echo esc_attr( $start + 1 ); ?>">
-				<?php foreach ( array_slice( $pins, $start, WPGC_PER_PAGE ) as $index => $pin ) : ?>
+			<ol class="<?php echo esc_attr( $grid ? 'wpgc-grid wpgc-' . $settings['card_style'] : 'wpgc-list' ); ?>"<?php echo $grid ? ' style="' . esc_attr( '--wpgc-columns:' . (int) $settings['columns'] ) . '"' : ''; ?> start="<?php echo esc_attr( $start + 1 ); ?>">
+				<?php foreach ( array_slice( $pins, $start, $per_page ) as $index => $pin ) : ?>
+					<?php $item = $found[ $start + $index ]; ?>
 					<li>
-						<a href="<?php echo esc_url( $pin['url'] ); ?>"><?php echo esc_html( $pin['title'] ); ?></a>
-						<span class="wpgc-distance"><?php echo esc_html( $pin['distance'] ); ?></span>
-						<?php if ( '' !== $found[ $start + $index ]['address'] ) : ?>
-							<span class="wpgc-address"><?php echo esc_html( $found[ $start + $index ]['address'] ); ?></span>
+						<?php if ( $grid && has_post_thumbnail( $item['post_id'] ) ) : ?>
+							<a class="wpgc-photo" href="<?php echo esc_url( $pin['url'] ); ?>" tabindex="-1" aria-hidden="true"><?php echo get_the_post_thumbnail( $item['post_id'], 'medium', array( 'alt' => '' ) ); ?></a>
 						<?php endif; ?>
-						<a href="<?php echo esc_url( $pin['directions'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'wp-geocode' ); ?></a>
+						<a class="wpgc-title" href="<?php echo esc_url( $pin['url'] ); ?>"><?php echo esc_html( $pin['title'] ); ?></a>
+						<span class="wpgc-distance"><?php echo esc_html( $pin['distance'] ); ?></span>
+						<span class="wpgc-address"><?php echo esc_html( wpgc_location_text( $item ) ); ?></span>
+						<a class="wpgc-directions" href="<?php echo esc_url( $pin['directions'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'wp-geocode' ); ?></a>
 					</li>
 				<?php endforeach; ?>
 			</ol>
@@ -254,6 +270,17 @@ function wpgc_render_results( $request, $settings ) {
 	</div>
 	<?php
 	return ob_get_clean();
+}
+
+/**
+ * The address or label, or the GPS coordinates when there is neither, so
+ * visitors can always copy a location into their own maps app.
+ *
+ * @param array $location Keys lat, lng, address.
+ * @return string
+ */
+function wpgc_location_text( $location ) {
+	return '' !== $location['address'] ? $location['address'] : round( $location['lat'], 6 ) . ', ' . round( $location['lng'], 6 );
 }
 
 /**

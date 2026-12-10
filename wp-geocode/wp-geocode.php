@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       WP Geocode
  * Description:       Add locations to posts and let visitors find posts near them.
- * Version:           0.1.0
+ * Version:           0.3.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * License:           GPL-3.0-or-later
@@ -14,7 +14,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPGC_VERSION', '0.1.0' );
+define( 'WPGC_VERSION', '0.3.0' );
 define( 'WPGC_DB_VERSION', '1' );
 define( 'WPGC_FILE', __FILE__ );
 define( 'WPGC_DIR', plugin_dir_path( __FILE__ ) );

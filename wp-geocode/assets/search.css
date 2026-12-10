@@ -30,7 +30,7 @@
 }
 
 .wpgc-list li span,
-.wpgc-list li a:last-child {
+.wpgc-list li .wpgc-directions {
 	display: block;
 }
 
@@ -76,4 +76,98 @@
 .wpgc-map .gm-style-iw .wpgc-popup,
 .wpgc-map .gm-style-iw .wpgc-popup a {
 	color: #1a1a1a;
+}
+
+/* Cards use see-through greys so they suit light and dark themes. */
+.wpgc-results ol.wpgc-grid {
+	display: grid;
+	/* At most --wpgc-columns across, and no card narrower than 220px. */
+	grid-template-columns: repeat(auto-fill, minmax(max(min(220px, 100%), calc((100% - (var(--wpgc-columns, 3) - 1) * 16px) / var(--wpgc-columns, 3))), 1fr));
+	gap: 16px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.wpgc-grid li {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 0;
+	padding: 12px;
+	border: 1px solid rgba(128, 128, 128, 0.35);
+	border-radius: 8px;
+	overflow-wrap: anywhere;
+}
+
+.wpgc-grid .wpgc-photo {
+	display: block;
+	aspect-ratio: 1;
+	background: rgba(128, 128, 128, 0.12);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+/* The whole photo, uncropped. */
+.wpgc-grid .wpgc-photo img {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	object-fit: contain;
+}
+
+.wpgc-grid .wpgc-title {
+	font-weight: 700;
+}
+
+.wpgc-grid .wpgc-directions {
+	margin-top: auto;
+}
+
+/* Compact: name and directions on the left, photo on the right, address below. */
+.wpgc-grid.wpgc-compact li {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	grid-template-rows: auto auto 1fr auto;
+	column-gap: 10px;
+}
+
+.wpgc-compact .wpgc-title,
+.wpgc-compact .wpgc-distance,
+.wpgc-compact .wpgc-directions {
+	grid-column: 1;
+	align-self: start;
+}
+
+.wpgc-compact .wpgc-title {
+	grid-row: 1;
+}
+
+.wpgc-compact .wpgc-distance {
+	grid-row: 2;
+}
+
+.wpgc-grid.wpgc-compact .wpgc-directions {
+	grid-row: 3;
+	margin-top: 4px;
+}
+
+.wpgc-grid.wpgc-compact .wpgc-photo {
+	grid-column: 2;
+	grid-row: 1 / span 3;
+	width: 110px;
+	height: 140px;
+	aspect-ratio: auto;
+	background: none;
+}
+
+.wpgc-compact .wpgc-photo img {
+	object-position: top right;
+}
+
+.wpgc-compact .wpgc-address {
+	grid-column: 1 / -1;
+	grid-row: 4;
+	padding-top: 8px;
+	border-top: 1px solid rgba(128, 128, 128, 0.35);
 }

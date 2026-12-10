@@ -9,6 +9,7 @@
 		description: i18n.__( 'Let visitors find posts near them.', 'wp-geocode' ),
 		category: 'widgets',
 		icon: 'location-alt',
+		supports: { align: [ 'wide', 'full' ] },
 		edit: function () {
 			return el(
 				'div',

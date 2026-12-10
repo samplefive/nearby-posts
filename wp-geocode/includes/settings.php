@@ -24,6 +24,9 @@ function wpgc_default_settings() {
 		'google_map_id'      => '',
 		'delete_data'        => 0,
 		'results_page'       => 0,
+		'layout'             => 'list',
+		'columns'            => 3,
+		'card_style'         => 'compact',
 	);
 }
 
@@ -90,6 +93,10 @@ function wpgc_sanitize_settings( $input ) {
 
 	$clean['delete_data']  = empty( $input['delete_data'] ) ? 0 : 1;
 	$clean['results_page'] = isset( $input['results_page'] ) ? absint( $input['results_page'] ) : 0;
+	$clean['layout']       = isset( $input['layout'] ) && 'grid' === $input['layout'] ? 'grid' : 'list';
+	$columns               = isset( $input['columns'] ) ? absint( $input['columns'] ) : 0;
+	$clean['columns']      = in_array( $columns, array( 2, 3, 4 ), true ) ? $columns : 3;
+	$clean['card_style']   = isset( $input['card_style'] ) && 'large' === $input['card_style'] ? 'large' : 'compact';
 
 	return $clean;
 }
@@ -166,6 +173,36 @@ function wpgc_render_settings_page() {
 						);
 						?>
 						<p class="description"><?php esc_html_e( 'A page chosen here must contain the search block or shortcode.', 'wp-geocode' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpgc-layout"><?php esc_html_e( 'Results layout', 'wp-geocode' ); ?></label></th>
+					<td>
+						<select id="wpgc-layout" name="wpgc_settings[layout]">
+							<option value="list" <?php selected( $s['layout'], 'list' ); ?>><?php esc_html_e( 'List', 'wp-geocode' ); ?></option>
+							<option value="grid" <?php selected( $s['layout'], 'grid' ); ?>><?php esc_html_e( 'Grid of cards with photos', 'wp-geocode' ); ?></option>
+						</select>
+						<p class="description"><?php esc_html_e( 'Cards show each post\'s featured image.', 'wp-geocode' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpgc-columns"><?php esc_html_e( 'Cards per row', 'wp-geocode' ); ?></label></th>
+					<td>
+						<select id="wpgc-columns" name="wpgc_settings[columns]">
+							<?php foreach ( array( 2, 3, 4 ) as $count ) : ?>
+								<option value="<?php echo esc_attr( $count ); ?>" <?php selected( (int) $s['columns'], $count ); ?>><?php echo esc_html( $count ); ?></option>
+							<?php endforeach; ?>
+						</select>
+						<p class="description"><?php esc_html_e( 'The most across. Narrow screens and narrow page layouts show fewer.', 'wp-geocode' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><label for="wpgc-card-style"><?php esc_html_e( 'Card style', 'wp-geocode' ); ?></label></th>
+					<td>
+						<select id="wpgc-card-style" name="wpgc_settings[card_style]">
+							<option value="compact" <?php selected( $s['card_style'], 'compact' ); ?>><?php esc_html_e( 'Compact, small photo beside the name', 'wp-geocode' ); ?></option>
+							<option value="large" <?php selected( $s['card_style'], 'large' ); ?>><?php esc_html_e( 'Large photo on top', 'wp-geocode' ); ?></option>
+						</select>
 					</td>
 				</tr>
 				<tr>
