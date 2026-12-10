@@ -1,0 +1,9 @@
+{
+  "login": true,
+  "steps": [
+    {
+      "step": "activatePlugin",
+      "pluginPath": "wp-geocode/wp-geocode.php"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+.wpgc-search {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	align-items: flex-end;
+}
+
+.wpgc-field {
+	display: flex;
+	flex-direction: column;
+}
+
+.wpgc-field-address {
+	flex: 1 1 240px;
+}
+
+.wpgc-form-status {
+	flex-basis: 100%;
+	margin: 0;
+}
+
+.wpgc-results .wpgc-map {
+	height: 420px;
+	margin: 16px 0;
+	z-index: 0;
+}
+
+.wpgc-list li {
+	margin-bottom: 12px;
+}
+
+.wpgc-list li span,
+.wpgc-list li a:last-child {
+	display: block;
+}
+
+.wpgc-popup > * {
+	display: block;
+}
+
+.wpgc-popup img {
+	max-width: 150px;
+	height: auto;
+	margin-bottom: 6px;
+}
+
+.wpgc-pages .page-numbers {
+	display: inline-block;
+	padding: 4px 8px;
+}
+
+.wpgc-group {
+	width: 34px;
+	height: 34px;
+	line-height: 34px;
+	border: 3px solid #fff;
+	border-radius: 50%;
+	background: #1d6fd6;
+	color: #fff;
+	font-weight: 700;
+	text-align: center;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+	cursor: pointer;
+}
+
+.wpgc-centre {
+	width: 12px;
+	height: 12px;
+	border: 2px solid #fff;
+	border-radius: 50%;
+	background: #111;
+	transform: translateY(50%);
+}
+
+/* Google's popups are always white, even on dark themes. */
+.wpgc-map .gm-style-iw .wpgc-popup,
+.wpgc-map .gm-style-iw .wpgc-popup a {
+	color: #1a1a1a;
+}

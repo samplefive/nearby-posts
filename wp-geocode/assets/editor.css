@@ -1,0 +1,36 @@
+.wpgc-box label {
+	display: block;
+	margin-bottom: 4px;
+}
+
+.wpgc-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: flex-end;
+	margin-bottom: 8px;
+}
+
+.wpgc-row .widefat {
+	flex: 1;
+	width: auto;
+}
+
+.wpgc-row label {
+	margin: 0;
+}
+
+.wpgc-row label input {
+	display: block;
+}
+
+#wpgc-map {
+	height: 320px;
+	z-index: 0;
+}
+
+.wpgc-box .wpgc-warning {
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+	padding: 8px 12px;
+}
