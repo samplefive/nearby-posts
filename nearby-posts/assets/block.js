@@ -3,10 +3,10 @@
 
 	var el = element.createElement;
 
-	blocks.registerBlockType( 'wp-geocode/search', {
+	blocks.registerBlockType( 'nearby-posts/search', {
 		apiVersion: 3,
-		title: i18n.__( 'Nearby search', 'wp-geocode' ),
-		description: i18n.__( 'Let visitors find posts near them.', 'wp-geocode' ),
+		title: i18n.__( 'Nearby search', 'nearby-posts' ),
+		description: i18n.__( 'Let visitors find posts near them.', 'nearby-posts' ),
 		category: 'widgets',
 		icon: 'location-alt',
 		supports: { align: [ 'wide', 'full' ] },
@@ -16,8 +16,8 @@
 				blockEditor.useBlockProps(),
 				el( components.Placeholder, {
 					icon: 'location-alt',
-					label: i18n.__( 'Nearby search', 'wp-geocode' ),
-					instructions: i18n.__( 'Visitors see the search form here, and the results map after searching.', 'wp-geocode' )
+					label: i18n.__( 'Nearby search', 'nearby-posts' ),
+					instructions: i18n.__( 'Visitors see the search form here, and the results map after searching.', 'nearby-posts' )
 				} )
 			);
 		},

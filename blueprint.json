@@ -3,7 +3,7 @@
   "steps": [
     {
       "step": "activatePlugin",
-      "pluginPath": "wp-geocode/wp-geocode.php"
+      "pluginPath": "nearby-posts/nearby-posts.php"
     }
   ]
 }

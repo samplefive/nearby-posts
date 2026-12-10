@@ -2,7 +2,7 @@
 /**
  * What visitors see: the search form and results, and each post's own location.
  *
- * @package WP_Geocode
+ * @package Nearby_Posts
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -28,7 +28,7 @@ add_action(
 		add_shortcode( 'wpgc_map', 'wpgc_map_shortcode' );
 
 		register_block_type(
-			'wp-geocode/search',
+			'nearby-posts/search',
 			array(
 				'api_version'     => 3,
 				'editor_script'   => 'wpgc-block',
@@ -70,7 +70,8 @@ function wpgc_read_request() {
 	$radius = absint( $get( 'wpgc_radius' ) );
 
 	return array(
-		'query'  => substr( $get( 'wpgc_q' ), 0, 200 ),
+		// WordPress provides mb_substr() where PHP does not.
+		'query'  => mb_substr( $get( 'wpgc_q' ), 0, 200 ),
 		'lat'    => $valid ? (float) $lat : null,
 		'lng'    => $valid ? (float) $lng : null,
 		'radius' => in_array( $radius, $settings['radius_choices'], true ) ? $radius : $settings['default_radius'],
@@ -112,7 +113,7 @@ function wpgc_render_search() {
  */
 function wpgc_render_form( $request, $action, $settings ) {
 	$id    = wp_unique_id( 'wpgc-' );
-	$unit  = 'km' === $settings['units'] ? __( 'km', 'wp-geocode' ) : __( 'miles', 'wp-geocode' );
+	$unit  = 'km' === $settings['units'] ? __( 'km', 'nearby-posts' ) : __( 'miles', 'nearby-posts' );
 	$extra = array();
 
 	// A GET form drops the action's own query string, as used by plain permalinks.
@@ -125,11 +126,11 @@ function wpgc_render_form( $request, $action, $settings ) {
 			<input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
 		<?php endforeach; ?>
 		<div class="wpgc-field wpgc-field-address">
-			<label for="<?php echo esc_attr( $id ); ?>-q"><?php esc_html_e( 'Address', 'wp-geocode' ); ?></label>
-			<input type="text" id="<?php echo esc_attr( $id ); ?>-q" name="wpgc_q" maxlength="200" value="<?php echo esc_attr( $request['query'] ); ?>" placeholder="<?php esc_attr_e( 'Type an address', 'wp-geocode' ); ?>">
+			<label for="<?php echo esc_attr( $id ); ?>-q"><?php esc_html_e( 'Address', 'nearby-posts' ); ?></label>
+			<input type="text" id="<?php echo esc_attr( $id ); ?>-q" name="wpgc_q" maxlength="200" value="<?php echo esc_attr( $request['query'] ); ?>" placeholder="<?php esc_attr_e( 'Type an address', 'nearby-posts' ); ?>">
 		</div>
 		<div class="wpgc-field">
-			<label for="<?php echo esc_attr( $id ); ?>-radius"><?php esc_html_e( 'Radius', 'wp-geocode' ); ?></label>
+			<label for="<?php echo esc_attr( $id ); ?>-radius"><?php esc_html_e( 'Radius', 'nearby-posts' ); ?></label>
 			<select id="<?php echo esc_attr( $id ); ?>-radius" name="wpgc_radius">
 				<?php foreach ( $settings['radius_choices'] as $choice ) : ?>
 					<option value="<?php echo esc_attr( $choice ); ?>" <?php selected( $choice, $request['radius'] ); ?>><?php echo esc_html( $choice . ' ' . $unit ); ?></option>
@@ -138,8 +139,8 @@ function wpgc_render_form( $request, $action, $settings ) {
 		</div>
 		<input type="hidden" name="wpgc_lat" value="<?php echo esc_attr( (string) $request['lat'] ); ?>">
 		<input type="hidden" name="wpgc_lng" value="<?php echo esc_attr( (string) $request['lng'] ); ?>">
-		<button type="submit" class="wp-element-button"><?php esc_html_e( 'Search', 'wp-geocode' ); ?></button>
-		<button type="button" class="wp-element-button wpgc-locate" hidden data-working="<?php esc_attr_e( 'Finding you…', 'wp-geocode' ); ?>" data-failed="<?php esc_attr_e( 'Your location is not available. Type an address instead.', 'wp-geocode' ); ?>"><?php esc_html_e( 'Use my location', 'wp-geocode' ); ?></button>
+		<button type="submit" class="wp-element-button"><?php esc_html_e( 'Search', 'nearby-posts' ); ?></button>
+		<button type="button" class="wp-element-button wpgc-locate" hidden data-working="<?php esc_attr_e( 'Finding you…', 'nearby-posts' ); ?>" data-failed="<?php esc_attr_e( 'Your location is not available. Type an address instead.', 'nearby-posts' ); ?>"><?php esc_html_e( 'Use my location', 'nearby-posts' ); ?></button>
 		<p class="wpgc-form-status" role="status" aria-live="polite"></p>
 	</form>
 	<?php
@@ -164,12 +165,12 @@ function wpgc_render_results( $request, $settings ) {
 		$from = $request['query'];
 	} else {
 		$point = $request;
-		$from  = __( 'your location', 'wp-geocode' );
+		$from  = __( 'your location', 'nearby-posts' );
 	}
 
 	$found = wpgc_find_nearby( $point['lat'], $point['lng'], $request['radius'], $settings['units'] );
 	$total = count( $found );
-	$unit  = 'km' === $settings['units'] ? __( 'km', 'wp-geocode' ) : __( 'miles', 'wp-geocode' );
+	$unit  = 'km' === $settings['units'] ? __( 'km', 'nearby-posts' ) : __( 'miles', 'nearby-posts' );
 
 	_prime_post_caches( wp_list_pluck( $found, 'post_id' ), false, true );
 
@@ -203,7 +204,7 @@ function wpgc_render_results( $request, $settings ) {
 			echo esc_html(
 				sprintf(
 					/* translators: 1: number of results, 2: radius, 3: unit, 4: where the search was centred. */
-					_n( '%1$s result within %2$s %3$s of %4$s', '%1$s results within %2$s %3$s of %4$s', $total, 'wp-geocode' ),
+					_n( '%1$s result within %2$s %3$s of %4$s', '%1$s results within %2$s %3$s of %4$s', $total, 'nearby-posts' ),
 					number_format_i18n( $total ),
 					number_format_i18n( $request['radius'] ),
 					$unit,
@@ -225,7 +226,7 @@ function wpgc_render_results( $request, $settings ) {
 						<a class="wpgc-title" href="<?php echo esc_url( $pin['url'] ); ?>"><?php echo esc_html( $pin['title'] ); ?></a>
 						<span class="wpgc-distance"><?php echo esc_html( $pin['distance'] ); ?></span>
 						<span class="wpgc-address"><?php echo esc_html( wpgc_location_text( $item ) ); ?></span>
-						<a class="wpgc-directions" href="<?php echo esc_url( $pin['directions'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'wp-geocode' ); ?></a>
+						<a class="wpgc-directions" href="<?php echo esc_url( $pin['directions'] ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'nearby-posts' ); ?></a>
 					</li>
 				<?php endforeach; ?>
 			</ol>
@@ -277,7 +278,7 @@ function wpgc_map_data( $pins, $centre, $settings ) {
 		'pins'       => $pins,
 		'tileUrl'    => $settings['tile_url'],
 		'imageUrl'   => plugins_url( 'assets/vendor/leaflet/images/', WPGC_FILE ),
-		'directions' => __( 'Get directions', 'wp-geocode' ),
+		'directions' => __( 'Get directions', 'nearby-posts' ),
 		'provider'   => wpgc_map_provider(),
 	);
 
@@ -286,7 +287,7 @@ function wpgc_map_data( $pins, $centre, $settings ) {
 		// Google's markers need a map ID; this one is Google's own for testing.
 		$data['mapId'] = $settings['google_map_id'] ? $settings['google_map_id'] : 'DEMO_MAP_ID';
 		/* translators: %s: number of places in a group. */
-		$data['group'] = __( '%s places. Click to zoom in.', 'wp-geocode' );
+		$data['group'] = __( '%s places. Click to zoom in.', 'nearby-posts' );
 	}
 
 	return $data;
@@ -335,7 +336,7 @@ function wpgc_render_post_location( $heading = true, $details = true ) {
 	?>
 	<div class="wpgc-results wpgc-post-location">
 		<?php if ( $heading ) : ?>
-			<h2><?php esc_html_e( 'Location', 'wp-geocode' ); ?></h2>
+			<h2><?php esc_html_e( 'Location', 'nearby-posts' ); ?></h2>
 		<?php endif; ?>
 		<?php if ( $details ) : ?>
 			<div class="wpgc-details">
@@ -347,7 +348,7 @@ function wpgc_render_post_location( $heading = true, $details = true ) {
 		<?php endif; ?>
 		<div class="wpgc-map"></div>
 		<script type="application/json" class="wpgc-map-data"><?php echo wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
-		<p><a class="wpgc-directions" href="<?php echo esc_url( wpgc_directions_url( $location['lat'], $location['lng'] ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'wp-geocode' ); ?></a></p>
+		<p><a class="wpgc-directions" href="<?php echo esc_url( wpgc_directions_url( $location['lat'], $location['lng'] ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'nearby-posts' ); ?></a></p>
 	</div>
 	<?php
 	return preg_replace( '/>\s+</', '><', ob_get_clean() );

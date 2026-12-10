@@ -2,7 +2,7 @@
 /**
  * Location storage. One location per post.
  *
- * @package WP_Geocode
+ * @package Nearby_Posts
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -107,11 +107,7 @@ function wpgc_get_location( $post_id ) {
 	global $wpdb;
 
 	$row = $wpdb->get_row(
-		$wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name is built from the site prefix.
-			'SELECT lat, lng, address FROM ' . wpgc_table() . ' WHERE post_id = %d',
-			absint( $post_id )
-		),
+		$wpdb->prepare( 'SELECT lat, lng, address FROM %i WHERE post_id = %d', wpgc_table(), absint( $post_id ) ),
 		ARRAY_A
 	);
 

@@ -2,7 +2,7 @@
 /**
  * Radius search.
  *
- * @package WP_Geocode
+ * @package Nearby_Posts
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -56,10 +56,10 @@ function wpgc_find_nearby( $lat, $lng, $radius, $units = 'mi' ) {
 		}
 	}
 
-	$sql = 'SELECT l.post_id, l.lat, l.lng, l.address FROM ' . wpgc_table() . ' l'
-		. " INNER JOIN {$wpdb->posts} p ON p.ID = l.post_id WHERE " . implode( ' AND ', $where );
+	$sql    = 'SELECT l.post_id, l.lat, l.lng, l.address FROM %i l INNER JOIN %i p ON p.ID = l.post_id WHERE ' . implode( ' AND ', $where );
+	$values = array_merge( array( wpgc_table(), $wpdb->posts ), $values );
 
-	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- Only table names and placeholders are concatenated.
+	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter -- Only fixed text and placeholders are concatenated.
 	$rows  = $wpdb->get_results( $wpdb->prepare( $sql, $values ), ARRAY_A );
 	$found = array();
 

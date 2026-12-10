@@ -2,7 +2,7 @@
 /**
  * The Location box on the post edit screen (block and classic editors).
  *
- * @package WP_Geocode
+ * @package Nearby_Posts
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -11,7 +11,7 @@ add_action(
 	'add_meta_boxes',
 	function ( $post_type ) {
 		if ( in_array( $post_type, wpgc_get_settings()['post_types'], true ) ) {
-			add_meta_box( 'wpgc-location', __( 'Location', 'wp-geocode' ), 'wpgc_render_location_box', $post_type, 'normal', 'high' );
+			add_meta_box( 'wpgc-location', __( 'Location', 'nearby-posts' ), 'wpgc_render_location_box', $post_type, 'normal', 'high' );
 		}
 	}
 );
@@ -40,15 +40,15 @@ add_action(
 				'imageUrl' => $url . 'vendor/leaflet/images/',
 				'tileUrl' => wpgc_get_settings()['tile_url'],
 				'text'    => array(
-					'searching'  => __( 'Looking up the address…', 'wp-geocode' ),
+					'searching'  => __( 'Looking up the address…', 'nearby-posts' ),
 					/* translators: %s: the place that was matched. */
-					'found'      => __( 'Found: %s. Check the pin, then save the post.', 'wp-geocode' ),
-					'placed'     => __( 'Pin placed. Save the post to keep it.', 'wp-geocode' ),
-					'removed'    => __( 'Location cleared. Save the post to keep this change.', 'wp-geocode' ),
-					'badCoords'  => __( 'Those coordinates are not valid. Latitude is -90 to 90 and longitude is -180 to 180.', 'wp-geocode' ),
-					'notFound'   => __( 'Warning: that address could not be found. Check it before publishing, enter GPS coordinates, or click the map to place the pin.', 'wp-geocode' ),
-					'pressFind'  => __( 'Press Find to place the pin. Typing alone is not saved.', 'wp-geocode' ),
-					'failed'     => __( 'The lookup failed. Reload the page and try again.', 'wp-geocode' ),
+					'found'      => __( 'Found: %s. Check the pin, then save the post.', 'nearby-posts' ),
+					'placed'     => __( 'Pin placed. Save the post to keep it.', 'nearby-posts' ),
+					'removed'    => __( 'Location cleared. Save the post to keep this change.', 'nearby-posts' ),
+					'badCoords'  => __( 'Those coordinates are not valid. Latitude is -90 to 90 and longitude is -180 to 180.', 'nearby-posts' ),
+					'notFound'   => __( 'Warning: that address could not be found. Check it before publishing, enter GPS coordinates, or click the map to place the pin.', 'nearby-posts' ),
+					'pressFind'  => __( 'Press Find to place the pin. Typing alone is not saved.', 'nearby-posts' ),
+					'failed'     => __( 'The lookup failed. Reload the page and try again.', 'nearby-posts' ),
 				),
 			)
 		);
@@ -68,27 +68,27 @@ function wpgc_render_location_box( $post ) {
 	<div class="wpgc-box" data-post="<?php echo esc_attr( $post->ID ); ?>" data-lookup="<?php echo esc_attr( wp_create_nonce( 'wpgc_lookup_' . $post->ID ) ); ?>">
 		<input type="hidden" name="wpgc_had_location" value="<?php echo $location ? '1' : '0'; ?>">
 
-		<label for="wpgc-query"><?php esc_html_e( 'Address or GPS coordinates', 'wp-geocode' ); ?></label>
+		<label for="wpgc-query"><?php esc_html_e( 'Address or GPS coordinates', 'nearby-posts' ); ?></label>
 		<div class="wpgc-row">
 			<input type="text" id="wpgc-query" class="widefat" autocomplete="off" placeholder="45.5021, -122.6444">
-			<button type="button" class="button" id="wpgc-find"><?php esc_html_e( 'Find', 'wp-geocode' ); ?></button>
+			<button type="button" class="button" id="wpgc-find"><?php esc_html_e( 'Find', 'nearby-posts' ); ?></button>
 		</div>
 		<p id="wpgc-status" role="status" aria-live="polite"></p>
 
 		<div id="wpgc-map"></div>
-		<p class="description"><?php esc_html_e( 'Click the map or drag the pin to correct the position.', 'wp-geocode' ); ?></p>
+		<p class="description"><?php esc_html_e( 'Click the map or drag the pin to correct the position.', 'nearby-posts' ); ?></p>
 
 		<div class="wpgc-row">
-			<label><?php esc_html_e( 'Latitude', 'wp-geocode' ); ?>
+			<label><?php esc_html_e( 'Latitude', 'nearby-posts' ); ?>
 				<input type="text" inputmode="decimal" id="wpgc-lat" name="wpgc_lat" value="<?php echo $location ? esc_attr( $location['lat'] ) : ''; ?>">
 			</label>
-			<label><?php esc_html_e( 'Longitude', 'wp-geocode' ); ?>
+			<label><?php esc_html_e( 'Longitude', 'nearby-posts' ); ?>
 				<input type="text" inputmode="decimal" id="wpgc-lng" name="wpgc_lng" value="<?php echo $location ? esc_attr( $location['lng'] ) : ''; ?>">
 			</label>
-			<button type="button" class="button-link-delete" id="wpgc-remove"><?php esc_html_e( 'Remove location', 'wp-geocode' ); ?></button>
+			<button type="button" class="button-link-delete" id="wpgc-remove"><?php esc_html_e( 'Remove location', 'nearby-posts' ); ?></button>
 		</div>
 
-		<label for="wpgc-address"><?php esc_html_e( 'Address or label shown to visitors (optional)', 'wp-geocode' ); ?></label>
+		<label for="wpgc-address"><?php esc_html_e( 'Address or label shown to visitors (optional)', 'nearby-posts' ); ?></label>
 		<input type="text" id="wpgc-address" name="wpgc_address" class="widefat" maxlength="255" value="<?php echo $location ? esc_attr( $location['address'] ) : ''; ?>">
 	</div>
 	<?php
@@ -128,6 +128,7 @@ add_action( 'save_post', 'wpgc_save_location_box' );
 add_action(
 	'wp_ajax_wpgc_geocode',
 	function () {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The nonce is per post, so the ID is needed to check it.
 		$post_id = isset( $_POST['post_id'] ) ? absint( $_POST['post_id'] ) : 0;
 
 		check_ajax_referer( 'wpgc_lookup_' . $post_id, 'nonce' );
