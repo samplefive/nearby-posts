@@ -1,6 +1,6 @@
 <?php
 /**
- * Visitor search form, results map and list: shortcode and block.
+ * What visitors see: the search form and results, and each post's own location.
  *
  * @package WP_Geocode
  */
@@ -25,6 +25,7 @@ add_action(
 		wp_register_script( 'wpgc-block', $url . 'block.js', array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-i18n' ), WPGC_VERSION, true );
 
 		add_shortcode( 'wpgc_search', 'wpgc_render_search' );
+		add_shortcode( 'wpgc_map', 'wpgc_render_post_location' );
 
 		register_block_type(
 			'wp-geocode/search',
@@ -83,13 +84,7 @@ function wpgc_read_request() {
  * @return string
  */
 function wpgc_render_search() {
-	// Leaflet is only needed for OpenStreetMap; Google's script is loaded by search.js.
-	if ( 'osm' === wpgc_map_provider() ) {
-		wp_enqueue_style( 'wpgc-cluster' );
-		wp_enqueue_script( 'wpgc-cluster' );
-	}
-	wp_enqueue_style( 'wpgc-search' );
-	wp_enqueue_script( 'wpgc-search' );
+	wpgc_enqueue_map();
 
 	$settings = wpgc_get_settings();
 	$request  = wpgc_read_request();
@@ -192,22 +187,7 @@ function wpgc_render_results( $request, $settings ) {
 		);
 	}
 
-	$data = array(
-		'centre'     => array( $point['lat'], $point['lng'] ),
-		'pins'       => $pins,
-		'tileUrl'    => $settings['tile_url'],
-		'imageUrl'   => plugins_url( 'assets/vendor/leaflet/images/', WPGC_FILE ),
-		'directions' => __( 'Get directions', 'wp-geocode' ),
-		'provider'   => wpgc_map_provider(),
-	);
-
-	if ( 'google' === $data['provider'] ) {
-		$data['googleKey'] = $settings['google_browser_key'];
-		// Google's markers need a map ID; this one is Google's own for testing.
-		$data['mapId'] = $settings['google_map_id'] ? $settings['google_map_id'] : 'DEMO_MAP_ID';
-		/* translators: %s: number of places in a group. */
-		$data['group'] = __( '%s places. Click to zoom in.', 'wp-geocode' );
-	}
+	$data = wpgc_map_data( $pins, array( $point['lat'], $point['lng'] ), $settings );
 
 	$grid     = 'grid' === $settings['layout'];
 	$per_page = $grid ? WPGC_PER_PAGE_CARDS : WPGC_PER_PAGE;
@@ -271,6 +251,113 @@ function wpgc_render_results( $request, $settings ) {
 	<?php
 	return ob_get_clean();
 }
+
+/** Load the map scripts and styles. */
+function wpgc_enqueue_map() {
+	// Leaflet is only needed for OpenStreetMap; Google's script is loaded by search.js.
+	if ( 'osm' === wpgc_map_provider() ) {
+		wp_enqueue_style( 'wpgc-cluster' );
+		wp_enqueue_script( 'wpgc-cluster' );
+	}
+	wp_enqueue_style( 'wpgc-search' );
+	wp_enqueue_script( 'wpgc-search' );
+}
+
+/**
+ * What search.js needs to draw a map.
+ *
+ * @param array      $pins     Pins.
+ * @param array|null $centre   Searched point, or null for a single post's map.
+ * @param array      $settings Plugin settings.
+ * @return array
+ */
+function wpgc_map_data( $pins, $centre, $settings ) {
+	$data = array(
+		'centre'     => $centre,
+		'pins'       => $pins,
+		'tileUrl'    => $settings['tile_url'],
+		'imageUrl'   => plugins_url( 'assets/vendor/leaflet/images/', WPGC_FILE ),
+		'directions' => __( 'Get directions', 'wp-geocode' ),
+		'provider'   => wpgc_map_provider(),
+	);
+
+	if ( 'google' === $data['provider'] ) {
+		$data['googleKey'] = $settings['google_browser_key'];
+		// Google's markers need a map ID; this one is Google's own for testing.
+		$data['mapId'] = $settings['google_map_id'] ? $settings['google_map_id'] : 'DEMO_MAP_ID';
+		/* translators: %s: number of places in a group. */
+		$data['group'] = __( '%s places. Click to zoom in.', 'wp-geocode' );
+	}
+
+	return $data;
+}
+
+/**
+ * The current post's map, address, coordinates and directions link. Used by the
+ * [wpgc_map] shortcode and added under posts automatically.
+ *
+ * @return string Empty when the post has no location.
+ */
+function wpgc_render_post_location() {
+	$post_id  = get_the_ID();
+	$location = $post_id && ! post_password_required( $post_id ) ? wpgc_get_location( $post_id ) : null;
+
+	if ( ! $location ) {
+		return '';
+	}
+
+	wpgc_enqueue_map();
+
+	$title = html_entity_decode( get_the_title( $post_id ), ENT_QUOTES, 'UTF-8' );
+	$pin   = array(
+		'lat'   => $location['lat'],
+		'lng'   => $location['lng'],
+		'title' => $title,
+	);
+	$data  = wpgc_map_data( array( $pin ), null, wpgc_get_settings() );
+	$point = round( $location['lat'], 6 ) . ', ' . round( $location['lng'], 6 );
+
+	ob_start();
+	?>
+	<div class="wpgc-results wpgc-post-location">
+		<h2><?php esc_html_e( 'Location', 'wp-geocode' ); ?></h2>
+		<div class="wpgc-map"></div>
+		<script type="application/json" class="wpgc-map-data"><?php echo wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP ); ?></script>
+		<?php if ( '' !== $location['address'] ) : ?>
+			<p class="wpgc-address"><?php echo esc_html( $location['address'] ); ?></p>
+		<?php endif; ?>
+		<p class="wpgc-coords"><?php echo esc_html( $point ); ?></p>
+		<p><a class="wpgc-directions" href="<?php echo esc_url( wpgc_directions_url( $location['lat'], $location['lng'] ) ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get directions', 'wp-geocode' ); ?></a></p>
+	</div>
+	<?php
+	return preg_replace( '/>\s+</', '><', ob_get_clean() );
+}
+
+/*
+ * Add the location under a post on its own page. Runs after paragraphs and
+ * shortcodes are processed.
+ */
+add_filter(
+	'the_content',
+	function ( $content ) {
+		$settings = wpgc_get_settings();
+
+		if ( ! $settings['show_on_posts']
+			|| ! is_singular( $settings['post_types'] )
+			|| ! in_the_loop()
+			|| ! is_main_query()
+			|| get_the_ID() !== get_queried_object_id()
+			|| doing_filter( 'get_the_excerpt' )
+			// The author placed it by hand.
+			|| has_shortcode( (string) get_post_field( 'post_content', get_the_ID() ), 'wpgc_map' )
+		) {
+			return $content;
+		}
+
+		return $content . wpgc_render_post_location();
+	},
+	20
+);
 
 /**
  * The address or label, or the GPS coordinates when there is neither, so

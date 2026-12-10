@@ -80,6 +80,14 @@
 			attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
 		} ).addTo( map );
 
+		// A single post's map has no searched point.
+		if ( ! data.centre ) {
+			var only = data.pins[ 0 ];
+			L.marker( [ only.lat, only.lng ], { icon: icon, title: only.title } ).addTo( map );
+			map.setView( [ only.lat, only.lng ], 15 );
+			return;
+		}
+
 		var points = data.pins.map( function ( pin ) {
 			group.addLayer( L.marker( [ pin.lat, pin.lng ], { icon: icon, title: pin.title } ).bindPopup( popup( pin, data.directions ) ) );
 			return [ pin.lat, pin.lng ];
@@ -155,6 +163,12 @@
 			return Promise.all( [ google.maps.importLibrary( 'maps' ), google.maps.importLibrary( 'marker' ) ] );
 		} ).then( function ( libraries ) {
 			var Marker = libraries[ 1 ].AdvancedMarkerElement;
+			if ( ! data.centre ) {
+				var only = { lat: data.pins[ 0 ].lat, lng: data.pins[ 0 ].lng };
+				new Marker( { map: new libraries[ 0 ].Map( canvas, { center: only, zoom: 15, mapId: data.mapId } ), position: only, title: data.pins[ 0 ].title } );
+				return;
+			}
+
 			var centre = { lat: data.centre[ 0 ], lng: data.centre[ 1 ] };
 			var map = new libraries[ 0 ].Map( canvas, { center: centre, zoom: 12, maxZoom: maxZoom, mapId: data.mapId } );
 			var info = new libraries[ 0 ].InfoWindow();

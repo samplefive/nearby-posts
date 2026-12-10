@@ -24,6 +24,7 @@ function wpgc_default_settings() {
 		'google_map_id'      => '',
 		'delete_data'        => 0,
 		'results_page'       => 0,
+		'show_on_posts'      => 1,
 		'layout'             => 'list',
 		'columns'            => 3,
 		'card_style'         => 'compact',
@@ -91,7 +92,8 @@ function wpgc_sanitize_settings( $input ) {
 	}
 	$clean['google_server_key'] = $server_key;
 
-	$clean['delete_data']  = empty( $input['delete_data'] ) ? 0 : 1;
+	$clean['delete_data']   = empty( $input['delete_data'] ) ? 0 : 1;
+	$clean['show_on_posts'] = empty( $input['show_on_posts'] ) ? 0 : 1;
 	$clean['results_page'] = isset( $input['results_page'] ) ? absint( $input['results_page'] ) : 0;
 	$clean['layout']       = isset( $input['layout'] ) && 'grid' === $input['layout'] ? 'grid' : 'list';
 	$columns               = isset( $input['columns'] ) ? absint( $input['columns'] ) : 0;
@@ -154,6 +156,17 @@ function wpgc_render_settings_page() {
 		<h1><?php esc_html_e( 'WP Geocode', 'wp-geocode' ); ?></h1>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'wpgc' ); ?>
+
+			<h2><?php esc_html_e( 'Posts', 'wp-geocode' ); ?></h2>
+			<table class="form-table" role="presentation">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Location on posts', 'wp-geocode' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="wpgc_settings[show_on_posts]" value="1" <?php checked( $s['show_on_posts'] ); ?>> <?php esc_html_e( 'Show a map and directions link under each post that has a location', 'wp-geocode' ); ?></label>
+						<p class="description"><?php esc_html_e( 'To choose the spot yourself, put the [wpgc_map] shortcode in the post.', 'wp-geocode' ); ?></p>
+					</td>
+				</tr>
+			</table>
 
 			<h2><?php esc_html_e( 'Search', 'wp-geocode' ); ?></h2>
 			<p><?php esc_html_e( 'Add the search form to any page with the "Nearby search" block or the [wpgc_search] shortcode.', 'wp-geocode' ); ?></p>

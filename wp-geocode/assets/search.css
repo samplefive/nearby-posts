@@ -25,6 +25,19 @@
 	z-index: 0;
 }
 
+.wpgc-post-location {
+	clear: both;
+	margin-top: 32px;
+}
+
+.wpgc-post-location .wpgc-map {
+	height: 320px;
+}
+
+.wpgc-post-location p {
+	margin: 0 0 8px;
+}
+
 .wpgc-list li {
 	margin-bottom: 12px;
 }
